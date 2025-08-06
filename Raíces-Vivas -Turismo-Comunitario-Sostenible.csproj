@@ -7,4 +7,9 @@
     <RootNamespace>Raíces_Vivas__Turismo_Comunitario_Sostenible</RootNamespace>
   </PropertyGroup>
 
+  <ItemGroup>
+    <None Include="wwwroot\crear-experiencia.html" />
+    <None Include="wwwroot\index.html" />
+  </ItemGroup>
+
 </Project>

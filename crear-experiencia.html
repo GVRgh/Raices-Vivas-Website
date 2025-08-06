@@ -1,0 +1,234 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Crear experiencia - Raíces Vivas</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f9fdfb;
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            background-color: #2c5c4e;
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        main {
+            max-width: 700px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            color: #2c5c4e;
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        textarea,
+        input[type="file"] {
+            width: 100%;
+            padding: 0.8rem;
+            margin-bottom: 1.2rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        .error {
+            color: red;
+            font-size: 0.9rem;
+            margin-top: -1rem;
+            margin-bottom: 1rem;
+        }
+
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 0.8rem 1.5rem;
+            margin-right: 1rem;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+            button:hover {
+                background-color: #388e3c;
+            }
+
+        #vista-previa {
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 2px solid #ccc;
+        }
+
+        #vp-imagen {
+            max-width: 100%;
+            height: auto;
+            display: none;
+            border: 1px solid #ccc;
+            padding: 5px;
+            border-radius: 5px;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Raíces Vivas</h1>
+        <p>Turismo Comunitario Sostenible</p>
+    </header>
+
+    <main>
+        <h2>Crear nueva experiencia</h2>
+
+        <form id="form-experiencia">
+            <label for="titulo">Título <span style="color: red">*</span></label>
+            <input type="text" id="titulo" name="titulo" required>
+            <div class="error" id="error-titulo"></div>
+
+            <label for="descripcion">Descripción <span style="color: red">*</span></label>
+            <textarea id="descripcion" name="descripcion" rows="4" required></textarea>
+            <div class="error" id="error-descripcion"></div>
+
+            <label for="precio">Precio (COP) <span style="color: red">*</span></label>
+            <input type="number" id="precio" name="precio" min="100000" max="20000000" required>
+            <div class="error" id="error-precio"></div>
+
+            <label for="ubicacion">Ubicación <span style="color: red">*</span></label>
+            <input type="text" id="ubicacion" name="ubicacion" required>
+            <div class="error" id="error-ubicacion"></div>
+
+            <label for="imagen">Imagen de la experiencia <span style="color: red">*</span></label>
+            <input type="file" id="imagen" name="imagen" accept="image/*" required>
+            <div class="error" id="error-imagen"></div>
+
+            <button type="submit">Guardar como borrador</button>
+            <button type="button" id="btn-vista-previa">Vista previa</button>
+        </form>
+
+        <section id="vista-previa" style="display: none;">
+            <h3>Vista previa de la experiencia</h3>
+            <p><strong>Título:</strong> <span id="vp-titulo"></span></p>
+            <p><strong>Descripción:</strong> <span id="vp-descripcion"></span></p>
+            <p><strong>Precio:</strong> <span id="vp-precio"></span></p>
+            <p><strong>Ubicación:</strong> <span id="vp-ubicacion"></span></p>
+            <p><strong>Imagen:</strong></p>
+            <img id="vp-imagen" alt="Vista previa de la imagen">
+        </section>
+    </main>
+
+    <script>
+        document.getElementById("form-experiencia").addEventListener("submit", function (event) {
+            event.preventDefault();
+
+            // Limpiar errores
+            document.querySelectorAll(".error").forEach(el => el.innerText = "");
+
+            const titulo = document.getElementById("titulo").value.trim();
+            const descripcion = document.getElementById("descripcion").value.trim();
+            const precio = document.getElementById("precio").value.trim();
+            const ubicacion = document.getElementById("ubicacion").value.trim();
+            const imagenInput = document.getElementById("imagen");
+            const imagenArchivo = imagenInput.files[0];
+
+            let esValido = true;
+
+            if (!titulo) {
+                document.getElementById("error-titulo").innerText = "El título es obligatorio.";
+                esValido = false;
+            }
+
+            if (!descripcion) {
+                document.getElementById("error-descripcion").innerText = "La descripción es obligatoria.";
+                esValido = false;
+            }
+
+            const precioValor = parseInt(precio);
+            if (!precio) {
+                document.getElementById("error-precio").innerText = "El precio es obligatorio.";
+                esValido = false;
+            } else if (isNaN(precioValor) || precioValor < 100000 || precioValor > 20000000) {
+                document.getElementById("error-precio").innerText = "El precio debe estar entre 100.000 y 20.000.000 COP.";
+                esValido = false;
+            }
+
+            if (!ubicacion) {
+                document.getElementById("error-ubicacion").innerText = "La ubicación es obligatoria.";
+                esValido = false;
+            }
+
+            if (!imagenArchivo) {
+                document.getElementById("error-imagen").innerText = "Debe seleccionar una imagen.";
+                esValido = false;
+            }
+
+            if (esValido) {
+                const lector = new FileReader();
+                lector.onload = function (e) {
+                    const experiencia = {
+                        titulo,
+                        descripcion,
+                        precio,
+                        ubicacion,
+                        imagenBase64: e.target.result,
+                        estado: "borrador",
+                        fechaGuardado: new Date().toISOString()
+                    };
+
+                    localStorage.setItem("experienciaBorrador", JSON.stringify(experiencia));
+                    alert("¡La experiencia se guardó como borrador!");
+                    document.getElementById("form-experiencia").reset();
+                };
+
+                lector.readAsDataURL(imagenArchivo);
+            }
+        });
+
+        document.getElementById("btn-vista-previa").addEventListener("click", function () {
+            const titulo = document.getElementById("titulo").value.trim();
+            const descripcion = document.getElementById("descripcion").value.trim();
+            const precio = document.getElementById("precio").value.trim();
+            const ubicacion = document.getElementById("ubicacion").value.trim();
+            const imagenArchivo = document.getElementById("imagen").files[0];
+
+            document.getElementById("vp-titulo").innerText = titulo;
+            document.getElementById("vp-descripcion").innerText = descripcion;
+            document.getElementById("vp-precio").innerText = precio ? `$ ${precio}` : "";
+            document.getElementById("vp-ubicacion").innerText = ubicacion;
+
+            const vistaPreviaImg = document.getElementById("vp-imagen");
+            if (imagenArchivo) {
+                const lector = new FileReader();
+                lector.onload = function (e) {
+                    vistaPreviaImg.src = e.target.result;
+                    vistaPreviaImg.style.display = "block";
+                };
+                lector.readAsDataURL(imagenArchivo);
+            } else {
+                vistaPreviaImg.src = "";
+                vistaPreviaImg.style.display = "none";
+            }
+
+            document.getElementById("vista-previa").style.display = "block";
+        });
+    </script>
+
+</body>
+</html>
